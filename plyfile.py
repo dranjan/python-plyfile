@@ -951,6 +951,13 @@ class PlyListProperty(PlyProperty):
 
         return data
 
+    def _check_len(self, size):
+        max_len = _np.iinfo(self.len_dtype).max
+        if size > max_len:
+            raise ValueError(
+                "list length %d does not fit in length type '%s' "
+                "(maximum %d)" % (size, self.len_dtype, max_len))
+
     def _to_fields(self, data):
         """
         Return generator over the (numerical) PLY representation of the
@@ -969,6 +976,7 @@ class PlyListProperty(PlyProperty):
 
         data = _np.asarray(data, dtype=val_t).ravel()
 
+        self._check_len(data.size)
         yield _np.dtype(len_t).type(data.size)
         for x in data:
             yield x
@@ -1019,6 +1027,7 @@ class PlyListProperty(PlyProperty):
 
         data = _np.asarray(data, dtype=val_t).ravel()
 
+        self._check_len(data.size)
         _write_array(stream, _np.array(data.size, dtype=len_t))
         _write_array(stream, data)
 
