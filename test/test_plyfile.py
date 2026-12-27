@@ -324,6 +324,26 @@ def test_list_property_len_type(tmpdir, len_type):
     verify(ply0, ply1)
 
 
+@pytest.mark.parametrize('text', [True, False])
+def test_list_property_len_overflow(tmpdir, text):
+    a = numpy.empty(2, dtype=[('x', object)])
+    a[0]['x'] = list(range(300))
+    a[1]['x'] = [0, 1, 2]
+
+    # The default length type is 'u1', which cannot hold 300.
+    ply0 = PlyData([PlyElement.describe(a, 'test')], text=text)
+    with Raises(ValueError):
+        ply0.write(str(tmpdir.join('test.ply')))
+
+    # A wider length type round-trips the same data.
+    ply0 = PlyData([PlyElement.describe(a, 'test',
+                                        len_types={'x': 'u2'})],
+                   text=text)
+    ply1 = write_read(ply0, tmpdir)
+    assert [len(row['x']) for row in ply1.elements[0].data] == [300, 3]
+    verify(ply0, ply1)
+
+
 def test_write_stream(tmpdir, tet_ply_txt):
     ply0 = tet_ply_txt
     test_file = tmpdir.join('test.ply')
