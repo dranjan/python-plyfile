@@ -3,6 +3,11 @@
 All notable changes to this project will be documented here.
 
 ## [Unreleased]
+### Fixed
+- Write scalar properties of elements that also have list properties in
+  the byte order of the file. They were always written in native byte
+  order, so big-endian files written on little-endian machines had
+  wrong values.
 
 ## [1.1.5] - 2026-07-25
 ### Fixed

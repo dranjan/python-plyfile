@@ -324,6 +324,21 @@ def test_list_property_len_type(tmpdir, len_type):
     verify(ply0, ply1)
 
 
+@pytest.mark.parametrize('byte_order', ['<', '>'])
+@pytest.mark.parametrize('np_type', np_types)
+def test_scalar_with_list_property(tmpdir, np_type, byte_order):
+    a = numpy.array([(1, [0]), (100, [1, 2, 3])],
+                    dtype=[('x', np_type), ('y', object)])
+
+    ply0 = PlyData([PlyElement.describe(a, 'test')],
+                   byte_order=byte_order)
+    ply1 = write_read(ply0, tmpdir)
+
+    assert ply1.byte_order == byte_order
+    assert ply1['test']['x'].tolist() == [1, 100]
+    verify(ply0, ply1)
+
+
 def test_write_stream(tmpdir, tet_ply_txt):
     ply0 = tet_ply_txt
     test_file = tmpdir.join('test.ply')

@@ -846,7 +846,7 @@ class PlyProperty(object):
         stream : writeable open binary file
         byte_order : {'<', '>', '='}
         """
-        _write_array(stream, _np.dtype(self.dtype(byte_order)).type(data))
+        _write_array(stream, _np.asarray(data, dtype=self.dtype(byte_order)))
 
     def __str__(self):
         val_str = _data_type_reverse[self.val_dtype]
